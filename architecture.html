@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QFoodRetail · CX programme story & architecture</title>
+<style>
+:root{--g:#1F4D36;--leaf:#7DB24A;--o:#E8572A;--cream:#FBF7EF;--ink:#1d2433;--mute:#5C6B5F;--line:#DDE3DA;--q:#2C5DA8;--sf:#0B7EC4;--db:#B5462B}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1480px;font:14px/1.45 Arial,Helvetica,sans-serif;color:var(--ink);background:var(--cream)}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;background:#fff;border-bottom:4px solid var(--g)}
+header .t{font-size:13px;color:var(--mute)}
+header .t b{color:var(--g)}
+.acts{display:flex;gap:8px;padding:14px 22px 0;flex-wrap:wrap}
+.act{border:1px solid var(--line);background:#fff;border-radius:22px;padding:8px 14px;cursor:pointer;font-weight:600;color:var(--g)}
+.act.on{background:var(--g);color:#fff;border-color:var(--g)}
+.steps{display:flex;gap:6px;padding:10px 22px;flex-wrap:wrap}
+.step{border:1px dashed #b8c4b5;background:transparent;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:13px;color:var(--ink)}
+.step.on{background:var(--o);color:#fff;border:1px solid var(--o)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;padding:0 22px 22px;align-items:start}
+.arch{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 18px 10px;min-height:560px}
+.cols{position:relative;display:grid;grid-template-columns:minmax(180px,250px) minmax(220px,300px) minmax(180px,250px);justify-content:space-between;column-gap:56px;z-index:2;max-width:980px;margin:0 auto}
+.col{display:flex;flex-direction:column}
+#c-src,#c-dst{padding-top:28px}
+#c-src .node,#c-dst .node{margin-bottom:22px}
+.col h4{margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.qbox{border:2px solid var(--q);border-radius:12px;padding:10px;background:#F6F9FE}
+.qbox h4{color:var(--q)}
+.node{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:9px;transition:all .25s;position:relative}
+.node .n{font-weight:700;font-size:13px}
+.node .d{font-size:11.5px;color:var(--mute)}
+.node .tag{position:absolute;right:8px;top:8px;font-size:10px;font-weight:700;border-radius:8px;padding:1px 6px;color:#fff}
+.node.dim{opacity:.32}
+.node.hot{border-color:var(--o);box-shadow:0 0 0 3px rgba(232,87,42,.18);opacity:1}
+svg#wires{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+path.w{fill:none;stroke:#dfe5dc;stroke-width:1.2;opacity:.55}
+path.w.hot{opacity:1;stroke:var(--o);stroke-width:3;stroke-dasharray:8 6;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;align-self:start;position:sticky;top:10px}
+.who{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.who .av{width:42px;height:42px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.who .nm{font-weight:700}.who .rl{font-size:12px;color:var(--mute)}
+.panel h3{margin:6px 0 6px;font-size:17px;color:var(--g)}
+.panel p{margin:0 0 10px}
+.panel h5{margin:12px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td{border-bottom:1px solid #eef1ec;padding:4px 4px;vertical-align:top}
+td:first-child{font-family:Menlo,Consolas,monospace;color:var(--g);white-space:nowrap}
+.cue{background:#FFF4EE;border-left:4px solid var(--o);padding:8px 10px;font-size:12.5px;margin-top:10px}
+.legend{display:flex;justify-content:center;gap:14px;font-size:11px;color:var(--mute);padding:8px 2px 0}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.nav{display:flex;justify-content:space-between;margin-top:12px}
+.nav button{border:1px solid var(--g);background:#fff;color:var(--g);border-radius:18px;padding:6px 14px;cursor:pointer;font-weight:600}
+.nav button.p{background:var(--g);color:#fff}
+.foot{font-size:11px;color:var(--mute);padding:0 22px 16px}
+@media(max-width:1180px){.wrap{grid-template-columns:1fr}.panel{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <svg width="210" height="62" viewBox="0 0 340 100" aria-label="QFoodRetail"><circle cx="48" cy="46" r="30" fill="none" stroke="#1F4D36" stroke-width="10"/><path d="M65 63 C80 63 92 74 94 89 C79 89 67 79 65 63 Z" fill="#7DB24A"/><text x="104" y="58" style="font:700 34px Arial,Helvetica,sans-serif;fill:#1F4D36">QFood</text><text x="214" y="58" style="font:700 34px Arial,Helvetica,sans-serif;fill:#E8572A">Retail</text><text x="105" y="81" style="font:14px Arial,Helvetica,sans-serif;fill:#5C6B5F">Fresh for business</text></svg>
+  <div class="t"><b>CX programme story &amp; reference architecture</b><br>Illustrative demo · all names and data fictional</div>
+</header>
+
+<div class="acts" id="acts"></div>
+<div class="steps" id="steps"></div>
+
+<div class="wrap">
+  <div class="arch" id="arch">
+    <svg id="wires"></svg>
+    <div class="cols">
+      <div class="col" id="c-src"><h4>Source systems</h4></div>
+      <div class="col"><div class="qbox" id="c-q"><h4>Qualtrics XM platform</h4></div></div>
+      <div class="col" id="c-dst"><h4>Action &amp; destinations</h4></div>
+    </div>
+    <div class="legend"><span style="--c:#B5462B">Data platform</span><span style="--c:#0B7EC4">Salesforce</span><span style="--c:#2C5DA8">Qualtrics</span><span style="--c:#7DB24A">Customer / public</span><span style="--c:#E8572A">Active flow</span></div>
+  </div>
+  <div class="panel" id="panel"></div>
+</div>
+<div class="foot">Field names (e.g. <code>Last_Order_CSAT__c</code>) and the Databricks connection method are illustrative and should be confirmed with the client's architecture team. Use ← → keys to move between steps.</div>
+
+<script>
+const NODES = {
+  src: [
+    ["db","Databricks","Orders, deliveries, POS & spend","#B5462B"],
+    ["sfin","Salesforce CRM","Accounts, tiers, account managers","#0B7EC4"],
+    ["loc","Branch master data","6 London branches, territories","#B5462B"],
+    ["goog","Google Business Profile","Reviews for each branch","#7DB24A"],
+    ["tp","Trustpilot","Brand-level reviews","#7DB24A"]],
+  q: [
+    ["xmd","XM Directory","One record per account, contact rules","#2C5DA8"],
+    ["po","Post-order survey","Triggered per order · AI follow-up","#2C5DA8"],
+    ["rel","Relationship survey","Quarterly · emotional drivers · share of spend","#2C5DA8"],
+    ["rep","Online reviews","Google · Trustpilot","#2C5DA8"],
+    ["tiq","Text Analytics & Qualtrics AI","Wholesale topic model, summaries","#2C5DA8"],
+    ["wf","Workflows","Rules: who, when, what","#2C5DA8"],
+    ["cm","Case management","Tickets, SLA, root cause","#2C5DA8"],
+    ["dash","CX dashboards","Branch · Insight · Executive (experience to revenue)","#2C5DA8"]],
+  dst: [
+    ["cust","Customer","Survey invite (email / SMS)","#7DB24A"],
+    ["bm","Branch manager","Ticket alert · mobile dashboard","#2C5DA8"],
+    ["sfout","Salesforce updates","Account fields · Task · Case","#0B7EC4"],
+    ["dbout","Databricks","Responses back for revenue modelling","#B5462B"],
+    ["pub","Public reply","Response on Google review","#7DB24A"]]
+};
+const EDGES = [["db","xmd"],["sfin","xmd"],["loc","xmd"],["goog","rep"],["tp","rep"],["xmd","cust"],["po","tiq"],["rel","tiq"],["rep","tiq"],
+  ["po","wf"],["rel","wf"],["wf","cm"],["cm","bm"],["wf","sfout"],["cm","sfout"],["dash","bm"],["po","dbout"],["rel","dbout"],["rep","pub"],["tiq","dash"],["cm","dash"],["db","dash"],["xmd","po"],["xmd","rel"]];
+
+const P = {
+  tom:["TH","Tom Hughes","Owner, The Copper Fox · Gold foodservice account"],
+  priya:["PS","Priya Shah","Branch Manager, QFoodRetail Wimbledon"],
+  kwame:["KM","Kwame Mensah","Regional Director, London"],
+  emma:["EC","Emma Clarke","Head of Customer Insight"],
+  sanjay:["SP","Sanjay Patel","Chief Operating Officer"],
+  laura:["LW","Laura Walsh","CX Programme Lead · platform & services"]
+};
+
+const ACTS = [
+ {name:"1 · The customer", steps:[
+  {t:"Order triggers the survey", who:"tom", nodes:["db","xmd","po","cust"], edges:[["db","xmd"],["xmd","po"],["xmd","cust"]],
+   txt:"The Copper Fox's delivery from Wimbledon is completed in Databricks. The order event creates a transaction on the account in XM Directory and sends a post-order invite within 24 hours. Contact rules stop busy delivery customers being over-surveyed.",
+   data:[["AccountID","ACC-104882"],["OrderID","ORD-88412093"],["Journey","Online Delivery"],["LocationExternalReference","QFR-LON-001"],["FillRate","0.854 (41 of 48 lines)"],["MinutesLate","45"],["OrderValueGBP","612.40"]],
+   cue:"A two-minute survey that already knows the order, so Tom is only asked about the delivery he actually received."},
+  {t:"Feedback with AI follow-up", who:"tom", nodes:["po","tiq"], edges:[["po","tiq"]],
+   txt:"Tom scores CSAT 2 and writes \"missing items\". The AI follow-up asks which items and what the impact was: \"six lines short, had to buy from a supermarket at retail price\". Text Analytics tags it Order Completeness and Workarounds & Extra Cost.",
+   data:[["Q_CSAT","2"],["Q_CES","3"],["Q_ORDER_OE","Missing items"],["…_followUp_1_answer","Six lines short… supermarket at retail price"],["Q_ISSUE_TYPE","1,2 (missing, late)"],["Q_CALLBACK","1 (yes)"]],
+   cue:"\"Missing items\" becomes \"six lines short, bought from a supermarket at retail price\": something the branch can fix and the business can cost."},
+  {t:"Quarterly relationship check-in", who:"tom", nodes:["sfin","xmd","rel","tiq"], edges:[["sfin","xmd"],["xmd","rel"],["rel","tiq"]],
+   txt:"Every quarter, the decision-maker at each active account is asked about the relationship. Salesforce supplies tier and account manager. XM Directory adds the last 90 days of post-order history, so a bad month is read in context.",
+   data:[["Wave","2026-Q4"],["AccountTier","Gold"],["SalesRep","Maya Brennan"],["Txn_CSAT_Avg_90d","2.33"],["Unresolved_Issues_90d","2"],["Q_OSAT / Q_NPS","0-10"],["FCX_1-6","Emotional drivers"]],
+   cue:"Once a quarter, the decision-maker is asked about the relationship, with each question shaped by how they actually buy."},
+  {t:"Public reviews", who:"tom", nodes:["goog","tp","rep","tiq"], edges:[["goog","rep"],["tp","rep"],["rep","tiq"]],
+   txt:"Google reviews for each branch and Trustpilot reviews for the brand flow into the platform. The same topic model is applied, so public and survey feedback tell one story.",
+   data:[["Source","Google Business Profile · Trustpilot"],["Join key","Branch store code = QFR-LON-00x"],["Fields","Rating, review text, date, branch"]],
+   cue:"What customers say in public and what they tell you privately land in one place, measured the same way."}
+ ]},
+ {name:"2 · Closing the loop", steps:[
+  {t:"Rule fires, case created", who:"priya", nodes:["po","wf","cm","bm"], edges:[["po","wf"],["wf","cm"],["cm","bm"]],
+   txt:"A workflow checks every post-order response. A case is created only when CSAT is 1-2, or an issue is partly or not resolved, and the customer asks for a call back. Priya gets an alert with everything she needs, with a 48-hour SLA.",
+   data:[["Condition","Q_CSAT ≤ 2 OR Q_ISSUE_RES ∈ {2,3}"],["AND","Q_CALLBACK = 1"],["Owner","Branch manager (from LocationExternalReference)"],["Ticket fields","OrderID, FillRate, MinutesLate, comment + follow-up"],["SLA","48h call-back"]],
+   cue:"Within hours of a bad delivery, the branch has the customer's words and the order facts side by side, and an owner."},
+  {t:"Resolve with a root cause", who:"priya", nodes:["cm","dash","bm"], edges:[["cm","dash"],["cm","bm"]],
+   txt:"Priya calls Tom, credits the missing lines and codes the root cause as Order Completeness. Ticket status, time to resolve and root cause feed the branch dashboard, so recovery is tracked, not just closed.",
+   data:[["Root cause","Order Completeness › picking shortfall"],["Resolution","Credit issued · next delivery checked"],["Time to resolve","26h"],["Outcome tracked","Spend over the next 90 days"]],
+   cue:"Recovery pays: customers with an unresolved issue score relationship NPS −21, against +12 for everyone else."},
+  {t:"Update Salesforce", who:"priya", nodes:["wf","cm","sfout"], edges:[["wf","sfout"],["cm","sfout"]],
+   txt:"The same workflow writes back to Salesforce. The Account gets the latest CX scores and an open-ticket flag, and the account manager gets a Task. If the client prefers, the case itself can live in Salesforce Service Cloud rather than Qualtrics.",
+   data:[["Account.Last_Order_CSAT__c","2"],["Account.Last_OSAT__c","4"],["Account.Open_CX_Ticket__c","true"],["Task (Owner = Maya Brennan)","Call The Copper Fox: missing lines, Gold"],["Case (optional)","Service Cloud, if the client prefers"]],
+   cue:"Branch operations and the sales team see the same issue at the same time, each in the tool they already use."},
+  {t:"Reply in public", who:"priya", nodes:["rep","pub"], edges:[["rep","pub"]],
+   txt:"A negative Google review about Wimbledon raises an alert, and Priya replies from Qualtrics. The public complaint gets a public answer, using the same case history.",
+   data:[["Trigger","New review ≤ 2★ at QFR-LON-001"],["Action","Reply from the Reputation inbox"]],
+   cue:"A public complaint gets a public, timely answer, from the same place the case is managed."}
+ ]},
+ {name:"3 · Stakeholder views", steps:[
+  {t:"Regional & branch view", who:"kwame", nodes:["tiq","dash","bm"], edges:[["tiq","dash"],["dash","bm"]],
+   txt:"Kwame sees all 6 London branches. Wimbledon's post-order NPS dropped to −53 in the week of 7 December while the others held. One click shows the topics behind it and an AI summary.",
+   data:[["Metric","Post-order NPS, CSAT, CES by branch & week"],["Drill","Territory › branch › journey"],["Text","Order Completeness, Issue Resolution"]],
+   cue:"A dip at one branch is spotted the week it happens, with the reasons attached, not at the end of the quarter."},
+  {t:"Insight: drivers & significance", who:"emma", nodes:["po","rel","tiq","dash"], edges:[["po","tiq"],["rel","tiq"],["tiq","dash"]],
+   txt:"Emma confirms the drop is significant for foodservice delivery customers. Key drivers put delivery reliability, availability and issue handling at the top. Deliveries below 90% fill rate score NPS −18 against +15.",
+   data:[["Stats iQ","Segment × journey crosstab"],["Driver iQ","Outcome Q_OSAT; drivers R_ATT_1-10, FCX_1-6"],["Operational join","FillRate, MinutesLate from Databricks"]],
+   cue:"Insight moves from \"scores are down\" to \"fix delivery completeness first\", and can ask a new question the same afternoon."},
+  {t:"Executive: experience to revenue", who:"sanjay", nodes:["db","dash","dbout"], edges:[["db","dash"],["po","dbout"],["rel","dbout"]],
+   txt:"Spend from Databricks joins the experience data on AccountID. Promoters spend £43.7k and are growing 6.7%, against £31.5k and −4.9% for detractors. Share of spend is 66% against 45%. Responses also flow back to Databricks for the client's own modelling.",
+   data:[["Join key","AccountID / ExternalDataReference"],["Commercial","Spend_L12M_GBP, SpendChange_YoY, ChurnRiskFlag"],["Back to Databricks","Scheduled response export / API"]],
+   cue:"Customer experience becomes a commercial number: promoters spend more, buy more of their range here, and stay."}
+ ]},
+ {name:"4 · Platform & operating model", steps:[
+  {t:"Platform & managed service", who:"laura", nodes:["db","sfin","loc","xmd","wf","sfout","dbout"], edges:[["db","xmd"],["sfin","xmd"],["loc","xmd"],["wf","sfout"],["po","dbout"]],
+   txt:"Integrations, sample files, surveys, workflows and dashboards can be built and run as a managed service (by Qualtrics or a delivery partner). That leaves a lean insight team free to drive action across the business.",
+   data:[["Inbound","Order events (API / SFTP), CRM accounts, branch master"],["Outbound","Salesforce Account / Task / Case, Databricks export"],["Governance","Contact rules, data retention, role-based access"]],
+   cue:"One connected platform from order to action, run so that a lean team can focus on change, not admin."}
+ ]}
+];
+
+const $ = s => document.querySelector(s);
+function build(){
+  const add=(col,arr)=>arr.forEach(([id,n,d,c])=>{const el=document.createElement('div');el.className='node';el.id='n-'+id;
+    el.innerHTML=`<div class="n">${n}</div><div class="d">${d}</div><span class="tag" style="background:${c}">●</span>`;col.appendChild(el)});
+  add($('#c-src'),NODES.src); add($('#c-q'),NODES.q); add($('#c-dst'),NODES.dst);
+  ACTS.forEach((a,i)=>{const b=document.createElement('button');b.className='act';b.textContent=a.name;b.onclick=()=>go(i,0);$('#acts').appendChild(b)});
+}
+function wires(){
+  const svg=$('#wires'), box=$('#arch').getBoundingClientRect(); svg.innerHTML='';
+  EDGES.forEach(([a,b])=>{const A=$('#n-'+a).getBoundingClientRect(),B=$('#n-'+b).getBoundingClientRect();
+    let x1,y1,x2,y2;
+    if (Math.abs(A.left-B.left)<5){ x1=A.left-box.left; y1=A.top+A.height/2-box.top; x2=B.left-box.left; y2=B.top+B.height/2-box.top;
+      const p=document.createElementNS('http://www.w3.org/2000/svg','path'); p.setAttribute('d',`M${x1} ${y1} C${x1-22} ${y1}, ${x2-22} ${y2}, ${x2} ${y2}`); p.setAttribute('class','w'); p.dataset.k=a+'>'+b; svg.appendChild(p); return;}
+    if (A.left<B.left){x1=A.right-box.left;x2=B.left-box.left}else{x1=A.left-box.left;x2=B.right-box.left}
+    y1=A.top+A.height/2-box.top; y2=B.top+B.height/2-box.top; const mx=(x1+x2)/2;
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path'); p.setAttribute('d',`M${x1} ${y1} C${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`); p.setAttribute('class','w'); p.dataset.k=a+'>'+b; svg.appendChild(p);});
+}
+let cur=[0,0];
+function go(ai,si){
+  cur=[ai,si]; const a=ACTS[ai], s=a.steps[si];
+  document.querySelectorAll('.act').forEach((b,i)=>b.classList.toggle('on',i===ai));
+  $('#steps').innerHTML=''; a.steps.forEach((st,i)=>{const b=document.createElement('button');b.className='step'+(i===si?' on':'');b.textContent=(i+1)+'. '+st.t;b.onclick=()=>go(ai,i);$('#steps').appendChild(b)});
+  document.querySelectorAll('.node').forEach(n=>{const id=n.id.slice(2);n.classList.toggle('hot',s.nodes.includes(id));n.classList.toggle('dim',!s.nodes.includes(id))});
+  const hot=new Set(s.edges.map(e=>e.join('>'))); document.querySelectorAll('path.w').forEach(p=>p.classList.toggle('hot',hot.has(p.dataset.k)));
+  const w=P[s.who];
+  $('#panel').innerHTML=`<div class="who"><div class="av">${w[0]}</div><div><div class="nm">${w[1]}</div><div class="rl">${w[2]}</div></div></div>
+   <h3>${s.t}</h3><p>${s.txt}</p><h5>Data in motion</h5><table>${s.data.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
+   <div class="cue"><b>Moment that matters:</b> ${s.cue}</div>
+   <div class="nav"><button onclick="step(-1)">← Back</button><button class="p" onclick="step(1)">Next →</button></div>`;
+}
+function step(d){let [a,s]=cur; s+=d; if(s<0){a=Math.max(0,a-1);s=d<0&&cur[0]>0?ACTS[a].steps.length-1:0} else if(s>=ACTS[a].steps.length){if(a<ACTS.length-1){a++;s=0}else s--} go(a,s)}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+build(); requestAnimationFrame(()=>{wires();go(0,0)}); window.addEventListener('resize',()=>{wires();go(...cur)});
+</script>
+</body>
+</html>
